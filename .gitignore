@@ -1,0 +1,19 @@
+__pycache__/
+*.pyc
+.idea/
+.vscode/
+
+# Ignore data and models directories (too large for GitHub)
+data/
+models/
+
+# Ignore evaluation outputs and generated logs
+evaluation_results/
+
+# Virtual environment
+venv/
+env/
+.env
+
+# MacOS
+.DS_Store

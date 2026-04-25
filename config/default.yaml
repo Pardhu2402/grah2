@@ -1,0 +1,139 @@
+# Multi-Target Detection & Tracking System Configuration
+# =======================================================
+
+# Video Input Settings
+video:
+  # Supported resolutions: 2MP (1920x1080), 4MP (2560x1440), 8MP (3840x2160)
+  resolution: "1080p"  # Options: 1080p, 1440p, 4k
+  bit_depth: 8         # Options: 4, 8
+  fps: 30
+  buffer_size: 10      # Frame buffer size
+
+# RGB to IR Simulation
+ir_simulation:
+  enabled: true
+  colormap: "inferno"  # Options: inferno, hot, jet, gray
+  thermal_sensitivity: 0.8
+  noise_level: 0.02
+
+# Preprocessing
+preprocessing:
+  # CLAHE (Contrast Limited Adaptive Histogram Equalization)
+  clahe:
+    enabled: true
+    clip_limit: 2.0
+    tile_grid_size: [8, 8]
+  
+  # Noise reduction
+  denoise:
+    enabled: true
+    method: "bilateral"  # Options: bilateral, gaussian, median
+    strength: 10
+
+# Detection Settings
+detection:
+  # Background subtraction
+  background_subtraction:
+    enabled: true
+    method: "MOG2"      # Options: MOG2, KNN
+    history: 500
+    var_threshold: 16
+    detect_shadows: false
+    learning_rate: 0.01
+  
+  # Motion detection
+  motion:
+    enabled: true
+    min_area: 100       # Minimum contour area in pixels
+    max_area: 50000     # Maximum contour area
+    threshold: 25       # Motion threshold
+  
+  # CNN detector (CenterNet-Lite)
+  cnn:
+    enabled: true
+    model_path: "models/centernet_lite.onnx"
+    confidence_threshold: 0.3
+    nms_threshold: 0.4
+    input_size: [320, 320]
+    use_mps: true       # Use Metal Performance Shaders on M4
+  
+  # Fusion settings
+  fusion:
+    method: "weighted"  # Options: weighted, union, intersection
+    bg_weight: 0.4
+    cnn_weight: 0.6
+
+# Tracking Settings
+tracking:
+  # Kalman filter
+  kalman:
+    process_noise: 0.01
+    measurement_noise: 0.1
+  
+  # Association
+  association:
+    max_distance: 100   # Maximum distance for association (pixels)
+    iou_threshold: 0.3
+    max_age: 300        # Frames to keep lost track (10 sec at 30fps)
+    min_hits: 3         # Minimum detections to confirm track
+  
+  # Track management
+  max_tracks: 300       # Support 250+ with headroom
+  
+  # High-speed handling
+  max_speed: 100        # Maximum expected speed (pixels/frame)
+
+# Environmental Adaptation
+environment:
+  auto_detect: true
+  
+  day:
+    brightness_threshold: 100
+    
+  night:
+    gamma: 2.0
+    denoise_strength: 15
+    
+  fog:
+    dehaze_strength: 0.8
+    contrast_boost: 1.5
+
+# Video Logging
+logging:
+  enabled: true
+  output_dir: "data/logs"
+  format: "raw"         # Options: raw, png_sequence
+  include_metadata: true
+
+# GUI Settings
+gui:
+  window_title: "Multi-Target Tracker"
+  default_size: [1280, 720]
+  
+  # Symbology
+  symbology:
+    box_color: [0, 255, 0]      # Green
+    confirmed_color: [0, 255, 0] # Green for confirmed tracks
+    tentative_color: [255, 255, 0] # Yellow for tentative
+    lost_color: [255, 0, 0]     # Red for lost tracks
+    line_thickness: 2
+    show_id: true
+    show_trajectory: true
+    trajectory_length: 30       # Frames of trajectory to show
+  
+  # Stats display
+  stats:
+    show_fps: true
+    show_track_count: true
+    show_latency: true
+
+# Performance
+performance:
+  # Use Apple Metal (MPS) for acceleration
+  device: "mps"         # Options: cpu, mps, cuda
+  
+  # Threading
+  num_workers: 4
+  
+  # Frame skipping (for slow processing)
+  skip_frames: 0
